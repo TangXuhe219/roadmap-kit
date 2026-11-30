@@ -6,6 +6,8 @@ __pycache__/
 /projects.json
 /docs/roadmap/.touches.jsonl
 /docs/roadmap/.touches_state/
+# The landing ledger records session ids — machine-local runtime data
+/docs/roadmap/landings.jsonl
 
 # MCP protocol smoke-test artifacts
 /roadmap/tests/.mcp_tmp/
