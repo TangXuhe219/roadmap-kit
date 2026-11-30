@@ -121,7 +121,7 @@ def route_files(abs_files: list[str], projects: list[dict] | None = None) -> dic
         except OSError:
             continue
         resolved_str = str(resolved)
-        resolved_nc = os.path.normcase(resolved_str)
+        resolved_nc = normcase(resolved_str)
         for root, root_nc in root_ncs:
             if not resolved_nc.startswith(root_nc + sep):
                 continue
