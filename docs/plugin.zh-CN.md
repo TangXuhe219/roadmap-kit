@@ -108,6 +108,16 @@ skills/             技能，随包发布，供插件注册
 
 ## 发布
 
+打 tag 前跑这四条：前三条必须绿，第四条必须打印 "preflight passed"。它检查的正是社区目录
+静态审查读的清单字段、插件管理器要的展示资源，以及 npm 实际会上传的产物内容。
+
+```bash
+npm test                                   # 适配层契约 + stdio 往返
+python roadmap/tests/test_mcp_server.py    # MCP 协议与门禁
+python roadmap/check.py --strict --root example
+npm run preflight                          # 清单、展示资源、产物内容
+```
+
 1. 在仓库根执行 `npm publish`。包名 `dsh-roadmap-kit`；`files` 只放插件、Python 核心、
    技能和展示资源。
 2. 给仓库加 GitHub topic `dsh-plugin`，目录服务会据此自动发现。

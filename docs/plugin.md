@@ -119,6 +119,18 @@ skills/             the skill, shipped so the plugin can register it
 
 ## Publishing
 
+Run these four before tagging. The first three must be green and the last must print
+"preflight passed"; it checks the same manifest fields the community catalog's static
+review reads, the display resources the plugin manager needs, and the exact tarball
+contents.
+
+```bash
+npm test                                   # adapter contract + stdio roundtrip
+python roadmap/tests/test_mcp_server.py    # MCP protocol and gates
+python roadmap/check.py --strict --root example
+npm run preflight                          # manifest, resources, tarball
+```
+
 1. `npm publish` from the repository root. The package is named
    `dsh-roadmap-kit`; `files` limits it to the plugin, the Python core, the skill
    and the display resources.
