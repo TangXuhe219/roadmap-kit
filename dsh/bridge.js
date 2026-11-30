@@ -97,6 +97,19 @@ export class RoadmapBridge {
     return resultText(result, tool)
   }
 
+  /**
+   * List the tools the server currently exposes.
+   * @param {AbortSignal} [signal] - Cancellation for the lookup.
+   * @returns {Promise<object[]>} Tool descriptors (`name`, `description`, `inputSchema`).
+   */
+  async listTools(signal) {
+    if (this.#dead) throw new Error('roadmap-kit: the MCP connection for this project is closed; retry the call')
+    this.#starting ??= this.#start()
+    await this.#starting
+    const result = await this.#request('tools/list', {}, this.timeoutMs, signal)
+    return Array.isArray(result?.tools) ? result.tools : []
+  }
+
   /** Stop the child process and reject anything still waiting. */
   dispose() {
     if (this.#dead && this.#child === null) return
