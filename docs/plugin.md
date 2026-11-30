@@ -58,6 +58,26 @@ Skill: `roadmap-kit`, read from `skills/roadmap-kit/SKILL.md` and registered
 model-invocable, so the workflow arrives with the plugin rather than through a
 per-agent install. A profile without a skill registry still gets the tools.
 
+## Session tracking
+
+Two things happen without the agent asking for them, mirroring
+`roadmap/hooks/session_touch.py`:
+
+- **Touch** — after a successful `write`/`edit` call, the file named by the tool's
+  `file_path` argument is attributed to the project that owns it, reduced to a
+  repo-relative path, filtered (dependencies, build output, generated views), and
+  appended to `docs/roadmap/.touches.jsonl` as `{"ts","session","file"}` — the
+  same format the Python hook writes.
+- **Landing** — when a turn ends for any reason other than an error, the files
+  touched since this session's last landing go to `roadmap_landing`, which appends
+  the ledger record and advances statuses. The landing mark is written to
+  `docs/roadmap/.touches_state/<session>.json`, so the Python hook never lands the
+  same files a second time.
+
+An explicit `roadmap_landing` call with `apply: true` during the turn suppresses
+the automatic one, so nothing is recorded twice. Both halves are off under
+`readOnly`, because both write into the repository.
+
 ## Configuration
 
 `cordis.patch.yml` inserts one row. Override the row from the profile's own patch:
@@ -68,7 +88,10 @@ per-agent install. A profile without a skill registry still gets the tools.
 | `serverPath` | `<package>/roadmap/mcp_server.py` | Server script, for a patched or forked core |
 | `root` | discovered per call | Pin one project instead of following the Session |
 | `timeoutMs` | `60000` | Per tool call |
-| `readOnly` | `false` | Hide the three write tools |
+| `readOnly` | `false` | Hide the three write tools and turn session tracking off |
+| `touches` | `true` | Record written files in `docs/roadmap/.touches.jsonl` |
+| `autoLand` | `true` | Land at turn end; `false` only records touches |
+| `writeTools` | `write`, `edit`, `multi_edit`, `str_replace_editor`, `notebook_edit` | Tools whose `file_path`/`path` argument names the file they write |
 
 ```yaml
 - insert:
@@ -160,5 +183,4 @@ npm run preflight                          # manifest, resources, tarball
 
 - A board panel inside the Harness UI (the local board in `roadmap/serve.py` is
   still the visual surface).
-- Native session hooks: the plugin does not record touches by itself, so an agent
-  should call `roadmap_landing` (or `roadmap_touch`) at session end.
+- A turn-level summary of what the landing did; the ledger is the only trace.

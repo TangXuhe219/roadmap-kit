@@ -41,7 +41,7 @@ schema 会变成第二真相源，和代码渐行渐远。roadmap-kit「读你�
 | Cursor | `cursor`（`.cursor/rules/*.mdc`） | — | `.cursor/mcp.json`（以 Cursor 当前文档为准） |
 | OpenCode | `opencode` | — | 手动（任意 MCP client 配置） |
 | Windsurf | `windsurf`（规则文件内追加小节） | — | 手动（任意 MCP client 配置） |
-| DeepSeek Harness | 插件（技能随包） | — | 插件（server 随包） |
+| DeepSeek Harness | 插件（技能随包） | 原生（touch + landing） | 插件（server 随包） |
 | 任意 MCP client | — | — | stdio JSON-RPC，零依赖 |
 
 安装器只写厂商文档引用过的路径——引用不了的 agent 不进表。细节见
@@ -176,6 +176,9 @@ dsh plugin --profile <profile> add dsh-roadmap-kit
 生效）。依赖、行配置与发布清单见 [docs/plugin.zh-CN.md](docs/plugin.zh-CN.md)。
 
 ## 钩子（自动落账）
+
+在 DeepSeek Harness 里，插件直接从事件流完成这两段，不需要配钩子，也不需要传会话 id，
+详见 [docs/plugin.zh-CN.md](docs/plugin.zh-CN.md#会话跟踪)。下面的脚本是给只有命令行钩子的 harness 用的。
 
 `roadmap/hooks/session_touch.py` 分两段工作。`--mode touch` 挂在 **PostToolUse**
 （matcher `Edit|Write`）：把触碰的文件逐条追加到所属项目的

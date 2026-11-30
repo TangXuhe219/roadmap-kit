@@ -51,6 +51,20 @@ Desktop 的插件页和社区市场安装的是同一个 npm 包。开发期可�
 技能：`roadmap-kit`，从 `skills/roadmap-kit/SKILL.md` 读取后以模型可调用方式注册，
 工作流随插件一起到货，不用再按 agent 各装一遍。没有技能注册表的 profile 仍然能用工具。
 
+## 会话跟踪
+
+有两件事不需要 agent 主动做，对应 `roadmap/hooks/session_touch.py` 的两段：
+
+- **touch** —— 每次 `write`/`edit` 成功后，把工具 `file_path` 指向的文件归到它所属的项目，
+  转成仓库相对路径，过滤掉依赖/构建产物/生成视图，然后以 `{"ts","session","file"}` 追加到
+  `docs/roadmap/.touches.jsonl`——与 Python 钩子写的格式完全一致。
+- **landing** —— 回合结束时（出错以外的任何原因），把这个会话自上次 landing 以来触碰的文件
+  交给 `roadmap_landing`，由它写账本、推进状态。landing 水位写到
+  `docs/roadmap/.touches_state/<session>.json`，Python 钩子不会再把同一批文件重复落账。
+
+如果 agent 本回合已经显式调用过 `roadmap_landing`（且 `apply: true`），自动 landing 会跳过，
+不会重复记录。两段在 `readOnly` 下都关闭——它们都要往仓库里写东西。
+
 ## 配置
 
 `cordis.patch.yml` 插入一行；在 profile 自己的 patch 里覆盖这一行即可改配置：
@@ -61,7 +75,10 @@ Desktop 的插件页和社区市场安装的是同一个 npm 包。开发期可�
 | `serverPath` | `<包目录>/roadmap/mcp_server.py` | server 脚本，用于打过补丁或 fork 的核心 |
 | `root` | 每次调用时发现 | 固定一个项目，不跟随会话 |
 | `timeoutMs` | `60000` | 单次工具调用超时 |
-| `readOnly` | `false` | 隐藏三个写工具 |
+| `readOnly` | `false` | 隐藏三个写工具，同时关闭会话跟踪 |
+| `touches` | `true` | 把写过的文件记进 `docs/roadmap/.touches.jsonl` |
+| `autoLand` | `true` | 回合结束时自动落账；`false` 只记录 touch |
+| `writeTools` | `write`、`edit`、`multi_edit`、`str_replace_editor`、`notebook_edit` | 这些工具的 `file_path`/`path` 参数指向它写的文件 |
 
 ```yaml
 - insert:
@@ -144,5 +161,4 @@ npm run preflight                          # 清单、展示资源、产物内�
 ## 暂未包含
 
 - Harness 内的看板面板（视觉界面仍是 `roadmap/serve.py` 的本地看板）。
-- 原生会话钩子：插件本身不记录触碰，会话结束应由 agent 调 `roadmap_landing`（或
-  `roadmap_touch`）。
+- 落账结果的回合级回执；目前只有账本留痕。

@@ -19,12 +19,26 @@ import { fileURLToPath } from 'node:url'
 import { BridgePool } from './bridge.js'
 import { missingProjectMessage, resolveProject } from './project.js'
 import { createToolDefinitions } from './tools.js'
+import { DEFAULT_WRITE_TOOLS, TouchTracker } from './touches.js'
 
 /** Absolute package root; roadmap/ and skills/ are read from here. */
 export const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 /** The skill this plugin registers, read from the repository copy. */
 const SKILL_PATH = path.join(PACKAGE_ROOT, 'skills', 'roadmap-kit', 'SKILL.md')
+
+/**
+ * Appended to the registered skill only: what this plugin already does, so the
+ * model spends its turn on the work instead of repeating the bookkeeping.
+ */
+const PLUGIN_NOTE = `
+
+## In this profile
+
+The DeepSeek Harness plugin records touched files and lands them at the end of a
+turn by itself. Call \`roadmap_landing\` only to report a test conclusion or to
+declare \`completed\` items, and you may read \`roadmap_board\` at any time.
+`
 
 /** Tools hidden when config.readOnly is set. */
 const WRITE_TOOLS = new Set(['roadmap_create_item', 'roadmap_set_status', 'roadmap_landing'])
@@ -62,10 +76,31 @@ export function apply(ctx, config = {}) {
     registered.push(definition.name)
   }
 
+  const tracker = createTracker(ctx, options, pool)
+  if (tracker !== null) {
+    // The Harness contains listener failures; the casts keep a bug here from
+    // reaching the turn that triggered it.
+    ctx.on('tools/result', (exec, result) => {
+      try {
+        tracker.onToolResult(exec, result)
+      } catch (error) {
+        ctx.logger?.warn?.(`roadmap-kit: touch tracking failed: ${error.message}`)
+      }
+    })
+    ctx.on('session/event', (session, event) => {
+      try {
+        tracker.onSessionEvent(session, event)
+      } catch (error) {
+        ctx.logger?.warn?.(`roadmap-kit: landing failed: ${error.message}`)
+      }
+    })
+  }
+
   registerSkill(ctx)
 
   ctx.logger?.info?.(
     `roadmap-kit: ${registered.length} tools registered (${options.readOnly ? 'read-only' : 'read-write'}), `
+      + `touches ${tracker === null ? 'off' : options.autoLand ? 'on (lands at turn end)' : 'on (record only)'}, `
       + `server ${options.serverPath}`,
   )
 
@@ -74,10 +109,31 @@ export function apply(ctx, config = {}) {
 }
 
 /**
+ * Build the session tracker, or null when there is nothing to track.
+ *
+ * Read-only means "writes nothing", and both halves of tracking write into the
+ * repository, so read-only also turns tracking off rather than half-enabling it.
+ * @param {object} ctx - Cordis context of the plugin.
+ * @param {object} options - Resolved plugin options.
+ * @param {import('./bridge.js').BridgePool} pool - Bridges, one per project root.
+ * @returns {TouchTracker|null} The tracker, or null when tracking is off.
+ */
+function createTracker(ctx, options, pool) {
+  if (options.readOnly || !options.touches) return null
+  return new TouchTracker({
+    writeTools: new Set(options.writeTools),
+    autoLand: options.autoLand,
+    logger: ctx.logger,
+    land: (root, args) => pool.call(root, 'roadmap_landing', args),
+  })
+}
+
+/**
  * Normalize the row's config into concrete settings.
  * @param {object} config - Raw row config from cordis.patch.yml.
  * @returns {{pythonPath: string, serverPath: string, root: string|null,
- *   timeoutMs: number, readOnly: boolean}} Resolved options.
+ *   timeoutMs: number, readOnly: boolean, touches: boolean, autoLand: boolean,
+ *   writeTools: string[]}} Resolved options.
  */
 function resolveOptions(config) {
   const pythonPath = nonEmpty(config.pythonPath)
@@ -86,12 +142,20 @@ function resolveOptions(config) {
   const serverPath = path.resolve(nonEmpty(config.serverPath) ?? path.join(PACKAGE_ROOT, 'roadmap', 'mcp_server.py'))
   const configuredRoot = nonEmpty(config.root)
   const timeoutMs = Number.isFinite(config.timeoutMs) && config.timeoutMs > 0 ? config.timeoutMs : 60000
+  const writeTools = Array.isArray(config.writeTools)
+    && config.writeTools.length > 0
+    && config.writeTools.every((name) => typeof name === 'string' && name.trim() !== '')
+    ? config.writeTools
+    : DEFAULT_WRITE_TOOLS
   return {
     pythonPath,
     serverPath,
     root: configuredRoot === null ? null : path.resolve(configuredRoot),
     timeoutMs,
     readOnly: config.readOnly === true,
+    touches: config.touches !== false,
+    autoLand: config.autoLand !== false,
+    writeTools,
   }
 }
 
@@ -141,7 +205,9 @@ function registerSkillNow(ctx) {
     skills.register({
       name: 'roadmap-kit',
       description,
-      content,
+      // The file stays harness-neutral; only the registered copy says what this
+      // plugin does on its own, so the model does not duplicate automatic work.
+      content: content + PLUGIN_NOTE,
       invocation: { modelInvocable: true, userInvocable: true },
     })
   } catch (error) {

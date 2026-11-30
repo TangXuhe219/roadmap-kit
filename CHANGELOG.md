@@ -13,6 +13,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   single implementation. Details: [docs/plugin.md](docs/plugin.md).
 - `dsh/tests/`: stdio roundtrip tests of the adapter against `example/`, run in CI
   on Linux and Windows.
+- Native session tracking in the Harness plugin: successful `write`/`edit` calls
+  append to `docs/roadmap/.touches.jsonl` (hook format), and the turn-end landing
+  hands those files to `roadmap_landing`, which writes the ledger record and
+  advances statuses. An explicit landing in the same turn suppresses the automatic
+  one; `readOnly` disables both.
 
 ## [1.0.0] - 2026-12-01
 

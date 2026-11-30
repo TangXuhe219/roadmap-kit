@@ -45,7 +45,7 @@ gate-write — the same Markdown files.
 | Cursor | `cursor` (`.cursor/rules/*.mdc`) | — | `.cursor/mcp.json` (see current Cursor docs) |
 | OpenCode | `opencode` | — | manual (any MCP client config) |
 | Windsurf | `windsurf` (section in rules) | — | manual (any MCP client config) |
-| DeepSeek Harness | plugin (bundled skill) | — | plugin (bundled server) |
+| DeepSeek Harness | plugin (bundled skill) | native (touch + landing) | plugin (bundled server) |
 | any MCP client | — | — | stdio JSON-RPC, zero dependencies |
 
 The installer only writes paths cited by vendor documentation — an agent whose install
@@ -187,6 +187,11 @@ republishing. Requirements, row configuration and the publishing checklist:
 [docs/plugin.md](docs/plugin.md).
 
 ## Hooks (auto-tracking)
+
+In DeepSeek Harness the plugin does both phases natively, from the Harness event
+stream, with no hook configuration and no session-id plumbing — see
+[docs/plugin.md](docs/plugin.md#session-tracking). The script below is for the
+harnesses that only expose command hooks.
 
 `roadmap/hooks/session_touch.py` works in two phases. `--mode touch` runs on
 **PostToolUse** (matcher `Edit|Write`): it appends the touched files to each project's

@@ -27,8 +27,16 @@ function fakeContext(cwd) {
   const tools = new Map()
   const skills = []
   const disposers = []
+  const listeners = new Map()
   const ctx = {
     tools: { register: (definition) => tools.set(definition.name, definition) },
+    listeners,
+    on(event, handler) {
+      const handlers = listeners.get(event) ?? []
+      handlers.push(handler)
+      listeners.set(event, handlers)
+      return () => {}
+    },
     logger: { info() {}, warn() {}, debug() {} },
     get(name) {
       if (name === 'workingDirectory') return { ensure: async () => cwd }
@@ -56,6 +64,8 @@ test('registers the seven roadmap tools and the skill', async (t) => {
     'roadmap_set_status',
     'roadmap_landing',
   ])
+  // Touch tracking listens on the Harness event stream; both halves must be wired.
+  assert.deepEqual([...session.ctx.listeners.keys()].sort(), ['session/event', 'tools/result'])
   assert.equal(session.skills.length, 1)
   assert.equal(session.skills[0].name, 'roadmap-kit')
   assert.ok(session.skills[0].description.length > 20, 'the skill keeps its frontmatter description')
@@ -72,6 +82,7 @@ test('readOnly hides the three write tools', (t) => {
     'roadmap_next_id',
     'roadmap_touch',
   ])
+  assert.equal(session.ctx.listeners.size, 0, 'read-only writes nothing, so nothing listens')
 })
 
 test('a board call resolves the project from the Session directory', { timeout: 60000 }, async (t) => {
