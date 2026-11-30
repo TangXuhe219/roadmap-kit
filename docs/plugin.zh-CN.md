@@ -1,0 +1,138 @@
+# DeepSeek Harness 插件
+
+roadmap-kit 附带一个 [DeepSeek Harness](https://github.com/deepseek-ai/DeepSeek-Harness)
+插件 `dsh-roadmap-kit`。它是一层适配器，不是第二套实现：插件的工具代理
+`roadmap/mcp_server.py`，因此 CLI、MCP server 和插件执行的是同一套门禁，输出也是同一份文本。
+
+[English](plugin.md) | 简体中文
+
+## 插件补的是什么
+
+MCP server 在任何客户端里都能用。插件补的是**静态 MCP 配置做不到的两件事**：
+
+| | MCP 条目的 `--root` | `dsh-roadmap-kit` |
+|---|---|---|
+| 项目根 | 每个条目写死一个路径 | 会话当前目录，向上找到 `docs/roadmap/tracks.json` |
+| 工作流技能 | `python roadmap/install.py <agent>` | 插件加载时在内存里注册 |
+| 工具名 | `mcp__roadmap__roadmap_board` 之类 | `roadmap_board` 之类的原生工具 |
+| Python | 必需 | 必需（同一份核心） |
+
+所以装一次就服务本机所有仓库；项目里没有 roadmap 时给出可操作的报错，而不是一个连不上的 server。
+
+## 安装
+
+`dsh` 在 `PATH` 上时：
+
+```bash
+dsh plugin --profile <profile> add dsh-roadmap-kit
+```
+
+Desktop 的插件页和社区市场安装的是同一个 npm 包。开发期可以不走发布：用插件管理器的
+`install_bundle` 指向本仓库的绝对路径，本地目录安装是软链，改完不用重新发版。
+
+插件用 `PATH` 上的解释器运行 `roadmap/mcp_server.py`：POSIX 上是 `python3`，Windows 上是
+`python`。解释器名字不同时，设置 `ROADMAP_KIT_PYTHON` 或这一行的 `pythonPath`。
+
+## 注册了什么
+
+工具（名字与参数和 MCP 一致，只是没有 `project`——一个 Harness 会话就在一个项目里，
+根目录由会话目录决定）：
+
+| 工具 | 作用 | 说明 |
+|---|---|---|
+| `roadmap_board` | 看板摘要：轨道、里程碑、条目、并行批次 | 只读 |
+| `roadmap_check` | 跑校验器，返回退出码与完整输出 | 只读 |
+| `roadmap_next_id` | 为某条轨道发下一个空闲编号 | 只读 |
+| `roadmap_touch` | 这组文件命中了哪些条目的 write_scope | 只读 |
+| `roadmap_create_item` | 建条目骨架 | 写，带门禁 |
+| `roadmap_set_status` | 推进单个条目状态 | 写，带门禁 |
+| `roadmap_landing` | 记录落地、自动推进状态 | 写，带门禁 |
+
+技能：`roadmap-kit`，从 `skills/roadmap-kit/SKILL.md` 读取后以模型可调用方式注册，
+工作流随插件一起到货，不用再按 agent 各装一遍。没有技能注册表的 profile 仍然能用工具。
+
+## 配置
+
+`cordis.patch.yml` 插入一行；在 profile 自己的 patch 里覆盖这一行即可改配置：
+
+| 字段 | 默认值 | 含义 |
+|---|---|---|
+| `pythonPath` | POSIX 为 `python3`，Windows 为 `python` | 运行 server 的解释器 |
+| `serverPath` | `<包目录>/roadmap/mcp_server.py` | server 脚本，用于打过补丁或 fork 的核心 |
+| `root` | 每次调用时发现 | 固定一个项目，不跟随会话 |
+| `timeoutMs` | `60000` | 单次工具调用超时 |
+| `readOnly` | `false` | 隐藏三个写工具 |
+
+```yaml
+- insert:
+    - id: roadmap-kit
+      name: "dsh-roadmap-kit"
+      config:
+        pythonPath: python3
+        readOnly: true
+```
+
+## 项目发现
+
+每次工具调用都按 CLI 的规则解析项目：从工作目录服务取会话当前目录，逐级向上找
+`docs/roadmap/tracks.json`。**不做缓存**——会话可能在两次调用之间切目录。没有 roadmap 的项目
+会被明确报出来，不会被悄悄当成空看板：
+
+```text
+roadmap-kit: no docs/roadmap/tracks.json found from <dir> upward. Create
+docs/roadmap/ ... or point the plugin at a fixed project with config.root.
+```
+
+## 为什么代理 MCP server
+
+门禁（blocked 必须有重开条件、done 必须有机器可验证的证据、landing 自动推进状态）都在
+Python 核心里。用 JavaScript 重写一遍，正好制造出这个项目本身要消灭的“第二真相源”，
+而且规则一改两份就会漂。代理还带来一个副作用：MCP 那边新增工具不会自动出现在插件里，
+必须在 `dsh/tools.js` 里显式加一条——工具清单是契约，不是镜像。
+
+## 包结构
+
+```text
+package.json        npm 清单：dsh.bundle.patch、exports、files
+cordis.patch.yml    本 bundle 插入的那一行
+icon.svg            插件图标，导出为 ./icon
+locale/{en,zh}.json 插件管理器读取的展示元数据
+dsh/index.js        apply()：注册工具与技能
+dsh/bridge.js       MCP stdio 客户端（每个项目根一个子进程）
+dsh/project.js      会话目录 → 项目根
+dsh/tools.js        七个工具定义
+dsh/tests/          针对 example/ 的往返测试
+roadmap/            Python 核心，随包发布，装一次就够
+skills/             技能，随包发布，供插件注册
+```
+
+## 发布
+
+1. 在仓库根执行 `npm publish`。包名 `dsh-roadmap-kit`；`files` 只放插件、Python 核心、
+   技能和展示资源。
+2. 给仓库加 GitHub topic `dsh-plugin`，目录服务会据此自动发现。
+3. 向社区目录
+   [awesome-deepseek-harness-plugins](https://github.com/imsai-sh/awesome-deepseek-harness-plugins)
+   提一个条目：`catalog/plugins/tangxuhe219--roadmap-kit.json`，分类 `workflow`。
+   只有已经发到 npm 的包才有安装按钮，之前是只读浏览条目。
+
+   ```json
+   {
+     "$schema": "../schema/plugin.schema.json",
+     "id": "TangXuhe219/roadmap-kit",
+     "name": "roadmap-kit",
+     "repository": "https://github.com/TangXuhe219/roadmap-kit",
+     "category": "workflow",
+     "description": {
+       "en": "Roadmap-as-code for agents: Markdown items with declared write scopes, evidence-gated completion, a local kanban board, and native DeepSeek Harness tools over a zero-dependency MCP server.",
+       "zh": "把路线图当代码：Markdown 条目声明写入范围，完成需要可验证证据；自带本地看板，并通过零依赖 MCP server 提供 DeepSeek Harness 原生工具。"
+     },
+     "added": "2026-12-01"
+   }
+   ```
+
+## 暂未包含
+
+- Harness 内的看板面板（视觉界面仍是 `roadmap/serve.py` 的本地看板）。
+- 原生会话钩子：插件本身不记录触碰，会话结束应由 agent 调 `roadmap_landing`（或
+  `roadmap_touch`）。

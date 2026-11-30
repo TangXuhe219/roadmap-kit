@@ -1,0 +1,14 @@
+# The row this bundle inserts into a profile when DeepSeek Harness loads it.
+#
+# - id    a profile-unique row id; override this row from the profile's own patch
+#         to change the configuration below.
+# - name  must be the published package name: the loader imports this specifier.
+# - config is validated by dsh/index.js at activation; unknown fields are ignored
+#         on purpose so a newer plugin can read an older profile.
+- insert:
+    - id: roadmap-kit
+      name: "dsh-roadmap-kit"
+      config:
+        # The interpreter that ships roadmap/mcp_server.py. Set ROADMAP_KIT_PYTHON
+        # when the interpreter on PATH is neither `python` (Windows) nor `python3`.
+        pythonPath: !!js process.env.ROADMAP_KIT_PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3')

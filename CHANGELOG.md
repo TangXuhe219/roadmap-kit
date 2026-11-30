@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: semver.
 
+## [Unreleased]
+
+### Added
+- DeepSeek Harness plugin (`dsh-roadmap-kit`): one npm bundle that registers the
+  seven MCP tools as native `roadmap_*` tools, resolves the project from the
+  session's directory instead of a fixed `--root`, and registers the workflow
+  skill in memory. Every tool proxies `roadmap/mcp_server.py`, so the gates keep a
+  single implementation. Details: [docs/plugin.md](docs/plugin.md).
+- `dsh/tests/`: stdio roundtrip tests of the adapter against `example/`, run in CI
+  on Linux and Windows.
+
 ## [1.0.0] - 2026-12-01
 
 First public release.
