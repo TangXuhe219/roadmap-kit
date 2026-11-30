@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="board-token" content="__BOARD_TOKEN__">
+<title>Roadmap Board</title>
+<link rel="stylesheet" href="/board.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1 id="brand">Roadmap</h1>
+      <span class="sub" id="stat-line">Loading…</span>
+    </div>
+    <nav class="projects" id="projects" aria-label="Projects"></nav>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search id / title / refs" autocomplete="off">
+      <div class="chips" id="status-filters"></div>
+      <span class="save-state" id="save-state">Saved</span>
+      <button id="lang-toggle" class="lang-toggle" title="切换语言 / switch language">中文</button>
+    </div>
+  </header>
+
+  <section class="milestones" id="milestones" aria-label="Milestones"></section>
+
+  <section class="batches" id="batches" aria-label="Parallel batches"></section>
+
+  <main class="board" id="board"></main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="drop-line" id="drop-line" hidden></div>
+
+  <script src="/board.js"></script>
+</body>
+</html>
