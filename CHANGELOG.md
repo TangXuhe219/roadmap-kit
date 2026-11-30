@@ -18,6 +18,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   hands those files to `roadmap_landing`, which writes the ledger record and
   advances statuses. An explicit landing in the same turn suppresses the automatic
   one; `readOnly` disables both.
+- Board panel in the Harness Web UI: the plugin supervises `roadmap/serve.py` and a
+  right-sidebar tab frames it, so the kanban, its drag gestures and its write gates
+  appear inside the app instead of a separate browser tab. The board is not
+  reimplemented; `board`, `boardPort` and `boardRoot` control the server.
 
 ## [1.0.0] - 2026-12-01
 

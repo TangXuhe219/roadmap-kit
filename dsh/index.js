@@ -13,9 +13,10 @@
  *
  * @module dsh-roadmap-kit
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { BoardServer, DEFAULT_BOARD_PORT } from './board.js'
 import { BridgePool } from './bridge.js'
 import { missingProjectMessage, resolveProject } from './project.js'
 import { createToolDefinitions } from './tools.js'
@@ -76,6 +77,9 @@ export function apply(ctx, config = {}) {
     registered.push(definition.name)
   }
 
+  const board = startBoard(ctx, options)
+  if (board !== null) ctx.effect(() => () => board.stop(), 'roadmap-kit board')
+
   const tracker = createTracker(ctx, options, pool)
   if (tracker !== null) {
     // The Harness contains listener failures; the casts keep a bug here from
@@ -106,6 +110,42 @@ export function apply(ctx, config = {}) {
 
   // Children live as long as the plugin row does; a reload replaces them.
   ctx.effect(() => () => pool.disposeAll(), 'roadmap-kit bridges')
+}
+
+/**
+ * Start the board server the Web panel frames, or null when the row disables it.
+ *
+ * Failure is a warning, not a failed activation: the tools work without a board,
+ * and a profile without a roadmap has nothing to show yet.
+ * @param {object} ctx - Cordis context of the plugin.
+ * @param {object} options - Resolved plugin options.
+ * @returns {BoardServer|null} The server handle, or null when disabled.
+ */
+function startBoard(ctx, options) {
+  if (!options.board) return null
+  // serve.py serves either the registry beside it or the --root this row names.
+  // An npm-installed package cannot carry a registry (it is read-only), so without
+  // boardRoot there is nothing to show; say so once instead of failing every load.
+  const registry = path.join(PACKAGE_ROOT, 'projects.json')
+  if (options.boardRoot === null && !existsSync(registry)) {
+    ctx.logger?.info?.('roadmap-kit: board panel needs config.boardRoot (or a projects.json next to the package); not starting it')
+    return null
+  }
+  const server = new BoardServer({
+    pythonPath: options.pythonPath,
+    scriptPath: path.join(PACKAGE_ROOT, 'roadmap', 'serve.py'),
+    port: options.boardPort,
+    root: options.boardRoot,
+    logger: ctx.logger,
+  })
+  server.start()
+    .then((result) => {
+      ctx.logger?.info?.(`roadmap-kit: board ${result.reused ? 'already running' : 'started'} at ${result.url}`)
+    })
+    .catch((error) => {
+      ctx.logger?.warn?.(`roadmap-kit: board not started (${error.message}); the panel will be empty`)
+    })
+  return server
 }
 
 /**
@@ -147,6 +187,10 @@ function resolveOptions(config) {
     && config.writeTools.every((name) => typeof name === 'string' && name.trim() !== '')
     ? config.writeTools
     : DEFAULT_WRITE_TOOLS
+  const boardPort = Number.isInteger(config.boardPort) && config.boardPort > 0 && config.boardPort < 65536
+    ? config.boardPort
+    : DEFAULT_BOARD_PORT
+  const boardRoot = nonEmpty(config.boardRoot)
   return {
     pythonPath,
     serverPath,
@@ -156,6 +200,9 @@ function resolveOptions(config) {
     touches: config.touches !== false,
     autoLand: config.autoLand !== false,
     writeTools,
+    board: config.board !== false,
+    boardPort,
+    boardRoot: boardRoot === null ? null : path.resolve(boardRoot),
   }
 }
 

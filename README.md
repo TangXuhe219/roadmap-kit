@@ -174,8 +174,9 @@ Write tools enforce the same gates as the board and are hidden entirely under
 `dsh` installs this repository as one npm bundle: the plugin registers the same seven
 tools as native `roadmap_*` tools and ships the workflow skill, so one install serves
 every project on the machine. The project root follows the session's directory instead
-of a fixed `--root`, and every tool proxies the bundled MCP server, which stays the only
-implementation of the gates.
+of a fixed `--root`, every tool proxies the bundled MCP server, which stays the only
+implementation of the gates, and the Web UI gets a Roadmap tab in the right sidebar
+that frames the project's own kanban.
 
 ```bash
 dsh plugin --profile <profile> add dsh-roadmap-kit

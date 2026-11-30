@@ -78,6 +78,27 @@ An explicit `roadmap_landing` call with `apply: true` during the turn suppresses
 the automatic one, so nothing is recorded twice. Both halves are off under
 `readOnly`, because both write into the repository.
 
+## Board panel
+
+The plugin also puts the existing kanban inside the Web UI. A **Roadmap** tab in the
+right sidebar — reachable from the sidebar's add control or the small *Roadmap* button
+under the composer — frames `roadmap/serve.py`, the same page
+`python roadmap/serve.py` gives you in a browser tab. Nothing about the board is
+reimplemented in React, so dragging, the write token and every status gate behave
+exactly as they do there.
+
+The panel needs the board server, and the server needs projects to serve:
+
+| Setting | Effect |
+|---|---|
+| `boardRoot` | Serve exactly this project |
+| a `projects.json` beside the package (a linked checkout only) | Serve every registered project |
+| neither | The server is not started; the plugin logs it once and the panel stays empty |
+
+An npm-installed package cannot carry a registry, so for marketplace installs
+`boardRoot` is what makes the panel useful. `board` (default `true`) turns the server
+off entirely; `boardPort` (default `1422`) must match the port the panel frames.
+
 ## Configuration
 
 `cordis.patch.yml` inserts one row. Override the row from the profile's own patch:
@@ -92,6 +113,9 @@ the automatic one, so nothing is recorded twice. Both halves are off under
 | `touches` | `true` | Record written files in `docs/roadmap/.touches.jsonl` |
 | `autoLand` | `true` | Land at turn end; `false` only records touches |
 | `writeTools` | `write`, `edit`, `multi_edit`, `str_replace_editor`, `notebook_edit` | Tools whose `file_path`/`path` argument names the file they write |
+| `board` | `true` | Serve the kanban the panel frames |
+| `boardPort` | `1422` | Board port; the panel frames this port |
+| `boardRoot` | registry | Project root passed to `serve.py --root` |
 
 ```yaml
 - insert:
@@ -181,6 +205,6 @@ npm run preflight                          # manifest, resources, tarball
 
 ## Not included yet
 
-- A board panel inside the Harness UI (the local board in `roadmap/serve.py` is
-  still the visual surface).
+- Board interactions driven from the panel's own controls: the framed page owns
+  them, and the panel is a frame.
 - A turn-level summary of what the landing did; the ledger is the only trace.

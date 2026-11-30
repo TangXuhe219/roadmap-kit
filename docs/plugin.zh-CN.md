@@ -65,6 +65,24 @@ Desktop 的插件页和社区市场安装的是同一个 npm 包。开发期可�
 如果 agent 本回合已经显式调用过 `roadmap_landing`（且 `apply: true`），自动 landing 会跳过，
 不会重复记录。两段在 `readOnly` 下都关闭——它们都要往仓库里写东西。
 
+## 看板面板
+
+插件把已有的看板搬进了 Web UI：右栏的 **Roadmap** 标签页——从侧栏的「+」或输入框下方的
+*Roadmap* 按钮打开——内嵌的就是 `roadmap/serve.py`，和你在浏览器里执行
+`python roadmap/serve.py` 看到的是同一页。看板没有用 React 重写，所以拖拽、写入 token、
+所有状态门禁的行为完全一致。
+
+面板依赖看板 server，server 又需要知道服务哪些项目：
+
+| 配置 | 效果 |
+|---|---|
+| `boardRoot` | 只服务这一个项目 |
+| 包旁边有 `projects.json`（仅限本地软链安装） | 服务注册表里的所有项目 |
+| 两者都没有 | 不启动 server；插件记一条日志，面板保持空白 |
+
+npm 安装的包放不进注册表，所以从市场装的用户要靠 `boardRoot` 才能把面板用起来。
+`board`（默认 `true`）整体关掉 server；`boardPort`（默认 `1422`）必须与面板内嵌的端口一致。
+
 ## 配置
 
 `cordis.patch.yml` 插入一行；在 profile 自己的 patch 里覆盖这一行即可改配置：
@@ -79,6 +97,9 @@ Desktop 的插件页和社区市场安装的是同一个 npm 包。开发期可�
 | `touches` | `true` | 把写过的文件记进 `docs/roadmap/.touches.jsonl` |
 | `autoLand` | `true` | 回合结束时自动落账；`false` 只记录 touch |
 | `writeTools` | `write`、`edit`、`multi_edit`、`str_replace_editor`、`notebook_edit` | 这些工具的 `file_path`/`path` 参数指向它写的文件 |
+| `board` | `true` | 启动面板内嵌的看板 server |
+| `boardPort` | `1422` | 看板端口，面板内嵌的就是这个端口 |
+| `boardRoot` | 走注册表 | 传给 `serve.py --root` 的项目根 |
 
 ```yaml
 - insert:
@@ -160,5 +181,5 @@ npm run preflight                          # 清单、展示资源、产物内�
 
 ## 暂未包含
 
-- Harness 内的看板面板（视觉界面仍是 `roadmap/serve.py` 的本地看板）。
+- 由面板自身控件驱动的看板交互：那部分归内嵌页面所有，面板只是一层框。
 - 落账结果的回合级回执；目前只有账本留痕。

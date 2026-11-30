@@ -166,7 +166,8 @@ args = ["/绝对路径/roadmap-kit/roadmap/mcp_server.py", "--root", "/绝对路
 
 `dsh` 可以把本仓库装成一个 npm bundle：插件把同样七个工具注册成原生 `roadmap_*` 工具，并随包
 带上工作流技能——装一次就服务本机所有项目。项目根跟随会话目录，而不是写死的 `--root`；每个工具
-都代理随包的 MCP server，门禁仍然只有那一份实现。
+都代理随包的 MCP server，门禁仍然只有那一份实现；Web UI 的右栏还会多出一个 Roadmap 标签页，
+里面就是项目自己的看板。
 
 ```bash
 dsh plugin --profile <profile> add dsh-roadmap-kit

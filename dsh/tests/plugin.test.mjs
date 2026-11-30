@@ -52,7 +52,7 @@ function fakeContext(cwd) {
 
 test('registers the seven roadmap tools and the skill', async (t) => {
   const session = fakeContext(EXAMPLE)
-  apply(session.ctx, {})
+  apply(session.ctx, { board: false })
   t.after(session.dispose)
 
   assert.deepEqual([...session.tools.keys()], [
@@ -74,7 +74,7 @@ test('registers the seven roadmap tools and the skill', async (t) => {
 
 test('readOnly hides the three write tools', (t) => {
   const session = fakeContext(EXAMPLE)
-  apply(session.ctx, { readOnly: true })
+  apply(session.ctx, { board: false, readOnly: true })
   t.after(session.dispose)
   assert.deepEqual([...session.tools.keys()], [
     'roadmap_board',
@@ -87,7 +87,7 @@ test('readOnly hides the three write tools', (t) => {
 
 test('a board call resolves the project from the Session directory', { timeout: 60000 }, async (t) => {
   const session = fakeContext(path.join(EXAMPLE, 'src'))
-  apply(session.ctx, {})
+  apply(session.ctx, { board: false })
   t.after(session.dispose)
   const text = await session.tools.get('roadmap_board').execute({}, { agent: { id: 'test-agent' } })
   const parsed = JSON.parse(text)
@@ -97,7 +97,7 @@ test('a board call resolves the project from the Session directory', { timeout: 
 test('a project without a roadmap fails with an actionable message', async (t) => {
   // A fresh temporary directory has no roadmap marker above it either.
   const session = fakeContext(mkdtempSync(path.join(tmpdir(), 'roadmap-kit-noroad-')))
-  apply(session.ctx, {})
+  apply(session.ctx, { board: false })
   t.after(session.dispose)
   await assert.rejects(
     () => session.tools.get('roadmap_check').execute({}, { agent: { id: 'test-agent' } }),

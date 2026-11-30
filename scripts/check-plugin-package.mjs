@@ -75,6 +75,12 @@ if (pkg !== null) {
   for (const key of ['.', './icon', './locale/*.json']) {
     if (pkg.exports?.[key] === undefined) fail(`exports["${key}"] is missing: the plugin manager reads it`)
   }
+  if (pkg.dsh?.client !== undefined) {
+    // A declared Client half without a resolvable entry is a panel that never loads.
+    if (pkg.exports?.['./client'] === undefined) fail('dsh.client is declared but exports["./client"] is missing')
+    else if (!existsSync(path.join(ROOT, pkg.exports['./client']))) fail(`exports["./client"] points at ${pkg.exports['./client']}, which is missing`)
+    else ok('client entry')
+  }
   if (pkg.exports?.['./package.json'] === undefined) warn('exports["./package.json"] is missing; some resolvers read it')
 
   for (const entry of ['dsh/', 'roadmap/', 'skills/']) {
@@ -133,6 +139,7 @@ try {
     'icon.svg',
     'locale/en.json',
     'locale/zh.json',
+    ...(pkg?.dsh?.client === undefined ? [] : ['dsh/client.js']),
   ]
   for (const entry of required) {
     if (!files.has(entry)) fail(`the tarball misses ${entry}`)
