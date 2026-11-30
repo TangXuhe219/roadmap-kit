@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Machine-local registries and runtime state (never publish machine paths or session streams)
+/projects.json
+/docs/roadmap/.touches.jsonl
+/docs/roadmap/.touches_state/
+
+# MCP protocol smoke-test artifacts
+/roadmap/tests/.mcp_tmp/
+
+# OS / tooling noise
+.DS_Store
+.mimosa/

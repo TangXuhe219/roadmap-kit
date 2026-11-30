@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: semver.
+
+## [1.0.0] - 2026-12-01
+
+First public release.
+
+### Added
+- Multi-project roadmap engine: one Markdown item per unit of work
+  (`docs/roadmap/items/RM-<TRACK>-<NNN>.md`), tracks and milestones as hand-written
+  sources of truth, generated views (`docs/roadmap/generated/`) never hand-edited.
+- Parallel-safe batching: greedy packing of ready items into batches whose
+  `write_scope` globs are conservatively disjoint; in-flight items occupy their
+  write scope first.
+- Evidence-gated completion: `done` requires a machine-checkable evidence type;
+  touching files never flips an item green by itself.
+- Automatic status advancement from observable facts: touching an item's write
+  scope moves it to in-progress; touching its tests moves it to verifying;
+  nothing auto-completes.
+- Local kanban board (`roadmap/serve.py`): multi-project tabs, drag reorder within
+  a lane, status changes, milestones, batches, session deep links; localhost-only
+  with a one-time CSRF token on writes.
+- Session hooks (`roadmap/hooks/session_touch.py`): PostToolUse/Stop-style capture
+  of touched files routed to the owning project by path; reconcile on board open
+  for sessions that were switched away without a Stop event.
+- CLI tools: `gen.py` (generate views, `--check` mode), `check.py`
+  (validator with error/warning split), `next_id.py` (issue IDs + create item
+  skeletons), `touch.py` (which items did my diff touch), `landing.py`
+  (record a landing, auto-advance statuses, self-test), `link_sessions.py`
+  (resolve item `sessions:` ids to titles/dates via a read-only session DB).
+- MCP server (`roadmap/mcp_server.py`): zero-dependency stdio JSON-RPC speaking
+  both the 2025-era `initialize` handshake and the 2026-07-28 stateless
+  `server/discover` protocol; 7 tools over the same code path as the CLI.
+- Agent skill installer (`roadmap/install.py`) and a bundled skill file teaching
+  coding agents the roadmap workflow.
+- Bilingual docs: English and Simplified Chinese for README, origin story,
+  design principles, field spec, and integration guide.
+- Example project under `example/` that exercises every status and gate.
+
+[1.0.0]: https://github.com/TangXuhe219/roadmap-kit/releases/tag/v1.0.0

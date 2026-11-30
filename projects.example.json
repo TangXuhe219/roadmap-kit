@@ -1,0 +1,8 @@
+{
+  "$comment": "Multi-project registry: single source of truth for board tabs and hook routing. 'root' is a machine-local absolute path (this tool is single-machine by design; edit this file when you switch machines). Copy this file to projects.json and edit the entries — projects.json is gitignored so machine paths never leak into git.",
+  "version": 1,
+  "projects": [
+    { "key": "web", "name": "Website Redesign", "root": "D:/code/my-site" },
+    { "key": "app", "name": "Mobile App", "root": "D:/code/my-app" }
+  ]
+}

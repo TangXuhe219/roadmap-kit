@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }}, Py${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+        exclude:
+          - os: macos-latest
+            python-version: "3.11"
+          - os: macos-latest
+            python-version: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Self-test (status advancement, routing, isolation)
+        run: python roadmap/landing.py --self-test
+      - name: Example project validator + generator freshness
+        run: |
+          python roadmap/check.py --strict --root example
+          python roadmap/gen.py --check --root example
+      - name: Touch smoke (diff to items)
+        run: python roadmap/touch.py --root example --files docs/roadmap/items/RM-APP-001.md
+      - name: MCP server roundtrip + gates
+        run: python roadmap/tests/test_mcp_server.py
+      - name: Installer smoke (temp dir, idempotent)
+        run: python roadmap/tests/test_install.py
+      - name: Board serve smoke (API + gated write)
+        run: python roadmap/tests/test_serve.py
+      - name: No Chinese in Python sources
+        shell: bash
+        run: |
+          out=$(grep -rlP '[\x{4E00}-\x{9FFF}]' roadmap --include='*.py' || true)
+          if [ -n "$out" ]; then echo "Chinese found in: $out"; exit 1; fi
+          echo "Python sources are anglicized."

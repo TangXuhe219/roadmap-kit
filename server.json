@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.TangXuhe219/roadmap-kit",
+  "$comment": "Fill in TangXuhe219 before publishing. No packages section yet: packaging is a roadmap item. Configure clients directly with the python command shown in docs/integration.md.",
+  "version": "1.0.0",
+  "title": "Roadmap Kit",
+  "description": "Roadmap-as-code for AI-agent development: Markdown items, write-scope parallel batching, evidence-gated completion. Local kanban board, session hooks that auto-track what agents touch, and a zero-dependency stdio MCP server.",
+  "repository": {
+    "url": "https://github.com/TangXuhe219/roadmap-kit",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/TangXuhe219/roadmap-kit#readme",
+  "transport": {
+    "type": "stdio"
+  },
+  "environmentVariables": [
+    {
+      "name": "ROADMAP_KIT_SESSION_DB",
+      "description": "Optional. path to a local SQLite session database used to resolve item sessions references into titles/dates. Read-only access only; the index degrades to empty when absent."
+    },
+    {
+      "name": "ROADMAP_KIT_DEEP_LINK",
+      "description": "Optional. URI scheme used for session deep links on board cards (default: zcode). Empty value emits plain session ids."
+    }
+  ]
+}
