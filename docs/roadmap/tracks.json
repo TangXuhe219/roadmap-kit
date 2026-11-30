@@ -1,0 +1,24 @@
+{
+  "$comment": "Roadmap Kit's own lanes (dogfooding: the tool's evolution is tracked with the tool itself). slug doubles as the item-ID prefix; renaming a slug renames the ID space, so don't.",
+  "version": 1,
+  "tracks": [
+    {
+      "slug": "TOOL",
+      "name": "Tool core",
+      "order": 10,
+      "desc": "common parameterization / gen / check / id issuing / landing / session index"
+    },
+    {
+      "slug": "BOARD",
+      "name": "Board and hooks",
+      "order": 20,
+      "desc": "serve multi-project tabs / web frontend / session_touch routing"
+    },
+    {
+      "slug": "ONBOARD",
+      "name": "Onboarding",
+      "order": 30,
+      "desc": "projects switching to the shared tool / data init and migration"
+    }
+  ]
+}

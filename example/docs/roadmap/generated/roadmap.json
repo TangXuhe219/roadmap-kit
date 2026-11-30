@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "generated_by": "roadmap/gen.py",
+  "tracks": [
+    {
+      "slug": "APP",
+      "name": "Application",
+      "order": 10
+    },
+    {
+      "slug": "DOCS",
+      "name": "Documentation",
+      "order": 20
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M-1",
+      "title": "First usable release",
+      "target": "",
+      "status": "active",
+      "criteria": [
+        "All items in the APP lane either done or explicitly blocked with a re-open condition",
+        "Docs item for the quickstart published"
+      ],
+      "default_tracks": [
+        "APP"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "RM-APP-001",
+      "title": "Ship the config loader with test coverage",
+      "track": "APP",
+      "priority": 1,
+      "status": "done",
+      "evidence": "unit tests (tests/test_app.py 6/6)",
+      "deps": [],
+      "write_scope": [
+        "tests/**"
+      ],
+      "refs": [],
+      "sessions": [],
+      "verify_ref": [],
+      "claimed_by": "",
+      "defer_trigger": "",
+      "defer_review": "",
+      "milestone": "M-1",
+      "updated": "2026-12-01",
+      "milestone_resolved": "M-1",
+      "milestone_is_default": false
+    },
+    {
+      "id": "RM-APP-002",
+      "title": "Rewrite the parser so errors point at the offending line",
+      "track": "APP",
+      "priority": 2,
+      "status": "in-progress",
+      "evidence": "unit tests (parser suite green in CI)",
+      "deps": [],
+      "write_scope": [
+        "src/**"
+      ],
+      "refs": [],
+      "sessions": [],
+      "verify_ref": [],
+      "claimed_by": "main-session",
+      "defer_trigger": "",
+      "defer_review": "",
+      "milestone": "M-1",
+      "updated": "2026-12-01",
+      "milestone_resolved": "M-1",
+      "milestone_is_default": false
+    },
+    {
+      "id": "RM-APP-003",
+      "title": "Batch-validate imported files against the schema registry",
+      "track": "APP",
+      "priority": 3,
+      "status": "blocked",
+      "evidence": "unit tests (validator suite green in CI)",
+      "deps": [
+        "RM-APP-002"
+      ],
+      "write_scope": [
+        "src/**"
+      ],
+      "refs": [],
+      "sessions": [],
+      "verify_ref": [],
+      "claimed_by": "",
+      "defer_trigger": "unblocks once RM-APP-002 lands the new parser interface",
+      "defer_review": "2027-01-15",
+      "milestone": "M-1",
+      "updated": "2026-12-01",
+      "milestone_resolved": "M-1",
+      "milestone_is_default": false
+    },
+    {
+      "id": "RM-DOCS-001",
+      "title": "Publish the configuration quickstart guide",
+      "track": "DOCS",
+      "priority": 1,
+      "status": "ready",
+      "evidence": "page renders from CI build artifact and link check passes",
+      "deps": [],
+      "write_scope": [
+        "docs/**"
+      ],
+      "refs": [],
+      "sessions": [],
+      "verify_ref": [],
+      "claimed_by": "",
+      "defer_trigger": "",
+      "defer_review": "",
+      "milestone": "",
+      "updated": "2026-12-01",
+      "milestone_resolved": "",
+      "milestone_is_default": false
+    }
+  ],
+  "batches": [
+    [
+      "RM-APP-002",
+      "RM-DOCS-001"
+    ]
+  ]
+}

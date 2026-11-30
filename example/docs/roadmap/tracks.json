@@ -1,0 +1,8 @@
+{
+  "$comment": "Example project lanes. slug doubles as the item-ID prefix; renaming a slug renames the ID space, so don't.",
+  "version": 1,
+  "tracks": [
+    { "slug": "APP", "name": "Application", "order": 10, "desc": "Product behavior and code" },
+    { "slug": "DOCS", "name": "Documentation", "order": 20, "desc": "Guides and reference" }
+  ]
+}

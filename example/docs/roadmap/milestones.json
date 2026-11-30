@@ -1,0 +1,18 @@
+{
+  "$comment": "Hand-written source of truth. Milestones state what counts as done; they never list items. Items point at a milestone via their own milestone field; when absent, the lane default below applies (marked with * in views).",
+  "version": 1,
+  "updated": "2026-12-01",
+  "milestones": [
+    {
+      "id": "M-1",
+      "title": "First usable release",
+      "target": "",
+      "status": "active",
+      "criteria": [
+        "All items in the APP lane either done or explicitly blocked with a re-open condition",
+        "Docs item for the quickstart published"
+      ],
+      "default_tracks": ["APP"]
+    }
+  ]
+}
