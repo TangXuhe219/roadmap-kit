@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -102,7 +103,17 @@ def route_files(abs_files: list[str], projects: list[dict] | None = None) -> dic
     # length: after aligning prefixes we slice at the same length, and rel keeps the original
     # case of the incoming path.
     sep = os.sep
-    root_ncs = [(root, os.path.normcase(str(root))) for root in roots]
+    # The filesystem semantics this models: Windows NTFS and macOS APFS (default) are
+    # case-insensitive, so a case variant of a registered root IS the same directory
+    # there; on case-sensitive filesystems (Linux ext4) a case variant is a different
+    # path and must keep being dropped. Hence a platform switch instead of
+    # os.path.normcase, which is a no-op on POSIX.
+    if sys.platform == "darwin":
+        def normcase(s: str) -> str:
+            return s.lower()
+    else:
+        normcase = os.path.normcase
+    root_ncs = [(root, normcase(str(root))) for root in roots]
     out: dict[Path, set[str]] = {}
     for raw in abs_files:
         try:
