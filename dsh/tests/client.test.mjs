@@ -27,7 +27,7 @@ async function loadModule() {
   let captured = null
   globalThis.window = { __ModuleLoader__: { load: (spec) => { captured = spec } } }
   try {
-    await import('../client.js')
+    await import('../../lib/client.js')
   } finally {
     delete globalThis.window
   }

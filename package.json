@@ -37,7 +37,7 @@
       "default": "./dsh/index.js"
     },
     "./client": {
-      "default": "./dsh/client.js"
+      "default": "./lib/client.js"
     },
     "./package.json": "./package.json",
     "./icon": "./icon.svg",
@@ -46,6 +46,7 @@
   "icon": "icon.svg",
   "files": [
     "dsh/",
+    "lib/",
     "roadmap/",
     "skills/",
     "cordis.patch.yml",

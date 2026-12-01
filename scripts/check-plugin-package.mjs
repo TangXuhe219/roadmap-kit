@@ -160,7 +160,7 @@ try {
     'icon.svg',
     'locale/en.json',
     'locale/zh.json',
-    ...(pkg?.dsh?.client === undefined ? [] : ['dsh/client.js']),
+    ...(pkg?.dsh?.client === undefined ? [] : ['lib/client.js']),
   ]
   for (const entry of required) {
     if (!files.has(entry)) fail(`the tarball misses ${entry}`)
