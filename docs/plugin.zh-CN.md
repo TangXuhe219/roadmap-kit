@@ -67,12 +67,17 @@ Desktop 的插件页和社区市场安装的是同一个 npm 包。开发期可�
 
 ## 看板面板
 
-插件把已有的看板搬进了 Web UI：右栏的 **Roadmap** 标签页——从侧栏的「+」或输入框下方的
-*Roadmap* 按钮打开——内嵌的就是 `roadmap/serve.py`，和你在浏览器里执行
-`python roadmap/serve.py` 看到的是同一页。看板没有用 React 重写，所以拖拽、写入 token、
-所有状态门禁的行为完全一致。
+插件负责把项目看板跑起来，界面交给 Harness 自己：输入框下方那个 **Roadmap** 按钮调用
+`ctx.sidebarRight.openTab('browser', { params: { url } })`，看板就以**右栏 Browser 标签**
+的形式打开——用的是 Harness 自带的浏览器面板，前进后退、刷新、重启后保留页面都由平台提供。
+看板本身没有用 React 重写，所以拖拽、写入 token、状态门禁和在浏览器里跑
+`python roadmap/serve.py` 完全一致。
 
-面板依赖看板 server，server 又需要知道服务哪些项目：
+如果某个构建里这个按钮没出现（client 半边是各构建差异最大的一层），同一个面板两步可达：
+右栏 **+** → **Browser** → `http://127.0.0.1:1422/`。聊天里的 HTTP 链接也一样，只要
+*设置 → 常规 → 打开聊天链接方式* 保持默认的「应用内侧栏」。
+
+面板依赖看板 server，server 需要知道服务哪些项目：
 
 | 配置 | 效果 |
 |---|---|

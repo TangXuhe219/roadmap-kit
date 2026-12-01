@@ -175,8 +175,8 @@ Write tools enforce the same gates as the board and are hidden entirely under
 tools as native `roadmap_*` tools and ships the workflow skill, so one install serves
 every project on the machine. The project root follows the session's directory instead
 of a fixed `--root`, every tool proxies the bundled MCP server, which stays the only
-implementation of the gates, and the Web UI gets a Roadmap tab in the right sidebar
-that frames the project's own kanban.
+implementation of the gates, and a Roadmap button under the composer opens the
+project's kanban in the Harness's own right-sidebar Browser tab.
 
 ```bash
 dsh plugin --profile <profile> add dsh-roadmap-kit

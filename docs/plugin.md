@@ -80,12 +80,18 @@ the automatic one, so nothing is recorded twice. Both halves are off under
 
 ## Board panel
 
-The plugin also puts the existing kanban inside the Web UI. A **Roadmap** tab in the
-right sidebar — reachable from the sidebar's add control or the small *Roadmap* button
-under the composer — frames `roadmap/serve.py`, the same page
-`python roadmap/serve.py` gives you in a browser tab. Nothing about the board is
-reimplemented in React, so dragging, the write token and every status gate behave
-exactly as they do there.
+The plugin starts the project's own kanban and hands the UI to the Harness instead of
+reimplementing it: a small **Roadmap** button under the composer calls
+`ctx.sidebarRight.openTab('browser', { params: { url } })`, so the board opens as a
+**Browser tab in the right sidebar** — the Harness's own panel, with its history,
+reload control and page retention. Nothing about the board itself is reimplemented in
+React, so dragging, the write token and every status gate behave exactly as in
+`python roadmap/serve.py` in a browser tab.
+
+If the button does not appear in a given build (the client half is the part that varies
+between Harness builds), the same panel is two clicks away: right sidebar **+** →
+**Browser** → `http://127.0.0.1:1422/`. Chat links open the same way while
+*Settings → General → Open chat links in* stays on its default, **In-App Sidebar**.
 
 The panel needs the board server, and the server needs projects to serve:
 
