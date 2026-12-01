@@ -31,9 +31,14 @@
   "engines": {
     "node": ">=20.11"
   },
+  "main": "./dsh/index.js",
   "exports": {
-    ".": "./dsh/index.js",
-    "./client": "./dsh/client.js",
+    ".": {
+      "default": "./dsh/index.js"
+    },
+    "./client": {
+      "default": "./dsh/client.js"
+    },
     "./package.json": "./package.json",
     "./icon": "./icon.svg",
     "./locale/*.json": "./locale/*.json"

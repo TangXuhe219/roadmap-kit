@@ -58,6 +58,14 @@ window.__ModuleLoader__.load({
       }, 'Roadmap')
     }
 
+    // One line per page load: the fastest way to tell "the module never ran"
+    // apart from "it ran and a seat rejected it".
+    try {
+      console.info('[dsh-roadmap-kit] client module materialized; opening the board tab via', BOARD_URL)
+    } catch {
+      // A console that refuses the call is not a reason to fail the module.
+    }
+
     return {
       inject: ['slots'],
 
@@ -67,10 +75,16 @@ window.__ModuleLoader__.load({
        */
       apply(ctx) {
         const warn = (message, error) => {
+          const line = `dsh-roadmap-kit: ${message}: ${error?.message ?? error}`
           try {
-            ctx.logger?.warn?.(`dsh-roadmap-kit: ${message}: ${error?.message ?? error}`)
+            ctx.logger?.warn?.(line)
           } catch {
             // Logging must never be the thing that breaks the page.
+          }
+          try {
+            console.warn(`[dsh-roadmap-kit] ${line}`)
+          } catch {
+            // Same here: the console is a convenience, not a dependency.
           }
         }
 
@@ -96,12 +110,6 @@ window.__ModuleLoader__.load({
               id: PACKAGE,
               kind: TAB_KIND,
               title: () => 'Roadmap',
-              guide: [{
-                id: PACKAGE,
-                order: 40,
-                title: () => 'Roadmap',
-                description: () => 'Read the repository roadmap board: lanes, batches, item status.',
-              }],
             })
             return () => {
               try {

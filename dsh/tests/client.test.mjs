@@ -82,7 +82,6 @@ test('the client registers one tab type, its body and an opener', async () => {
   assert.equal(tab.id, 'dsh-roadmap-kit')
   assert.equal(tab.kind, 'dsh-roadmap-kit')
   assert.equal(tab.title(), 'Roadmap')
-  assert.equal(tab.guide.length, 1, 'the + control lists it')
 
   const body = client.slots.find((entry) => entry.options.name === 'sidebar.right.pane.tab')
   assert.ok(body, 'the tab body is registered')
