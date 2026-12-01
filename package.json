@@ -55,7 +55,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test \"dsh/tests/*.test.mjs\"",
+    "test": "node scripts/run-tests.mjs",
     "preflight": "node scripts/check-plugin-package.mjs"
   },
   "dsh": {
