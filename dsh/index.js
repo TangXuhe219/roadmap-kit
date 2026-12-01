@@ -268,8 +268,10 @@ function registerSkillNow(ctx) {
  * @returns {{description: string, content: string}} Parsed parts; empty on a
  *   malformed header, which the caller reports and skips.
  */
-function splitFrontmatter(raw) {
-  const text = raw.replace(/^\uFEFF/, '')
+export function splitFrontmatter(raw) {
+  // A Windows checkout (core.autocrlf) delivers CRLF, and the marker check below
+  // compares against LF: normalize first or the skill silently never registers.
+  const text = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
   if (!text.startsWith('---\n')) return { description: '', content: '' }
   const end = text.indexOf('\n---', 4)
   if (end === -1) return { description: '', content: '' }

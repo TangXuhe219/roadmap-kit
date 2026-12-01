@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { apply } from '../index.js'
+import { apply, splitFrontmatter } from '../index.js'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const KIT_ROOT = path.resolve(HERE, '..', '..')
@@ -70,6 +70,14 @@ test('registers the seven roadmap tools and the skill', async (t) => {
   assert.equal(session.skills[0].name, 'roadmap-kit')
   assert.ok(session.skills[0].description.length > 20, 'the skill keeps its frontmatter description')
   assert.match(session.skills[0].content, /roadmap is code/i)
+})
+
+test('frontmatter parses the same with CRLF and a BOM', () => {
+  const lf = '---\nname: roadmap-kit\ndescription: Drive a roadmap.\n---\n\nBody here.\n'
+  const crlf = lf.replace(/\n/g, '\r\n')
+  assert.deepEqual(splitFrontmatter(lf), splitFrontmatter(crlf))
+  assert.equal(splitFrontmatter('\uFEFF' + crlf).description, 'Drive a roadmap.')
+  assert.equal(splitFrontmatter(crlf).content, 'Body here.\n')
 })
 
 test('readOnly hides the three write tools', (t) => {
