@@ -118,13 +118,17 @@ off entirely; `boardPort` (default `1422`) must match the port the panel frames.
 | `boardRoot` | registry | Project root passed to `serve.py --root` |
 
 ```yaml
-- insert:
-    - id: roadmap-kit
-      name: "dsh-roadmap-kit"
-      config:
-        pythonPath: python3
-        readOnly: true
+# the profile's own cordis.patch.yml, not the bundle's
+- id: roadmap-kit
+  config:
+    pythonPath: python3
+    readOnly: true
 ```
+
+The bundle's own patch stays a pure insert with no config: the plugin manager
+parses it on install and on every startup, and a bundle whose overlay fails to
+parse is denied at startup. Values that depend on the machine belong in the
+profile patch above.
 
 ## Project discovery
 

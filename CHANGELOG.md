@@ -23,6 +23,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   appear inside the app instead of a separate browser tab. The board is not
   reimplemented; `board`, `boardPort` and `boardRoot` control the server.
 
+### Fixed
+- The bundle overlay is a pure insert with no config. It previously carried a
+  `!!js` ternary whose `: ` made the value an invalid YAML scalar, so the plugin
+  manager failed to validate the package and denied it at startup. Machine
+  specific values now belong in the profile's own patch; `npm run preflight`
+  rejects both hazards.
+
 ## [1.0.0] - 2026-12-01
 
 First public release.

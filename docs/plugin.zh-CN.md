@@ -102,13 +102,15 @@ npm 安装的包放不进注册表，所以从市场装的用户要靠 `boardRoo
 | `boardRoot` | 走注册表 | 传给 `serve.py --root` 的项目根 |
 
 ```yaml
-- insert:
-    - id: roadmap-kit
-      name: "dsh-roadmap-kit"
-      config:
-        pythonPath: python3
-        readOnly: true
+# 写在 profile 自己的 cordis.patch.yml 里，不是 bundle 的
+- id: roadmap-kit
+  config:
+    pythonPath: python3
+    readOnly: true
 ```
+
+bundle 自带的 patch 保持「纯 insert、无配置」：插件管理器在安装和每次启动时都会解析它，
+overlay 解析失败的 bundle 会在启动时被拒。依赖机器的值放在上面这个 profile patch 里。
 
 ## 项目发现
 

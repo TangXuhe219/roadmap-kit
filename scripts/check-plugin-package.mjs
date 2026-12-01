@@ -88,6 +88,27 @@ if (pkg !== null) {
   }
 }
 
+console.log('bundle patch')
+const patchPath = pkg?.dsh?.bundle?.patch
+if (typeof patchPath === 'string' && existsSync(path.join(ROOT, patchPath))) {
+  const lines = readFileSync(path.join(ROOT, patchPath), 'utf8').split('\n')
+  if (!lines.some((line) => /^-\s*insert:/.test(line))) fail(`${patchPath} has no "- insert:" entry: the bundle would add no row`)
+  lines.forEach((line, index) => {
+    if (line.trim().startsWith('#')) return // prose is not a hazard
+    const where = `${patchPath}:${index + 1}`
+    // An unquoted scalar containing ": " is a YAML mapping separator, which is
+    // exactly how a ternary in a config value breaks the whole overlay.
+    const value = /^\s+(?:[\w-]+|"[^"]+"|'[^']+'):\s+(.+)$/.exec(line)?.[1]
+    if (value !== undefined && !/^['"|>]/.test(value) && value.includes(': ')) {
+      fail(`${where} has an unquoted value containing ": " — quote it or use the profile patch`)
+    }
+    // A bundle overlay is parsed on every startup; an expression in it makes the
+    // package unhot-mountable and turns a typo into a startup denial.
+    if (/!!js\b/.test(line)) fail(`${where} uses !!js — put machine-specific values in the profile patch instead`)
+  })
+  if (failures.length === 0) ok(`${patchPath} is a plain insert`)
+}
+
 console.log('display resources')
 const iconPath = path.join(ROOT, pkg?.icon ?? 'icon.svg')
 if (!existsSync(iconPath)) fail('icon.svg is missing: the plugin manager falls back to generic artwork')
