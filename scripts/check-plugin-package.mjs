@@ -77,9 +77,13 @@ if (pkg !== null) {
   }
   if (pkg.dsh?.client !== undefined) {
     // A declared Client half without a resolvable entry is a panel that never loads.
-    if (pkg.exports?.['./client'] === undefined) fail('dsh.client is declared but exports["./client"] is missing')
-    else if (!existsSync(path.join(ROOT, pkg.exports['./client']))) fail(`exports["./client"] points at ${pkg.exports['./client']}, which is missing`)
-    else ok('client entry')
+    const client = pkg.exports?.['./client']
+    // Same two forms the client registry accepts: a string, or an object with a
+    // string `default`.
+    const clientPath = typeof client === 'string' ? client : client?.default
+    if (typeof clientPath !== 'string') fail('dsh.client is declared but exports["./client"] is missing or not a path')
+    else if (!existsSync(path.join(ROOT, clientPath))) fail(`exports["./client"] points at ${clientPath}, which is missing`)
+    else ok(`client entry ${clientPath}`)
   }
   if (pkg.exports?.['./package.json'] === undefined) warn('exports["./package.json"] is missing; some resolvers read it')
 
