@@ -41,6 +41,7 @@ schema 会变成第二真相源，和代码渐行渐远。roadmap-kit「读你�
 | Cursor | `cursor`（`.cursor/rules/*.mdc`） | — | `.cursor/mcp.json`（以 Cursor 当前文档为准） |
 | OpenCode | `opencode` | — | 手动（任意 MCP client 配置） |
 | Windsurf | `windsurf`（规则文件内追加小节） | — | 手动（任意 MCP client 配置） |
+| DeepSeek Harness | 插件（技能随包） | 原生（touch + landing） | 插件（server 随包） |
 | 任意 MCP client | — | — | stdio JSON-RPC，零依赖 |
 
 安装器只写厂商文档引用过的路径——引用不了的 agent 不进表。细节见
@@ -161,7 +162,24 @@ args = ["/绝对路径/roadmap-kit/roadmap/mcp_server.py", "--root", "/绝对路
 
 写工具与看板共用同一套门禁；`--read-only` 下完全不出现。
 
+## DeepSeek Harness 插件
+
+`dsh` 可以把本仓库装成一个 npm bundle：插件把同样七个工具注册成原生 `roadmap_*` 工具，并随包
+带上工作流技能——装一次就服务本机所有项目。项目根跟随会话目录，而不是写死的 `--root`；每个工具
+都代理随包的 MCP server，门禁仍然只有那一份实现；输入框下方的 Roadmap 按钮会把项目看板
+开在右栏的浏览器标签里（用 Harness 自带的 Browser 面板）。
+
+```bash
+dsh plugin --profile <profile> add dsh-roadmap-kit
+```
+
+开发期不用发版：把插件管理器的 `install_bundle` 指向本仓库即可（本地目录安装是软链，改完立刻
+生效）。依赖、行配置与发布清单见 [docs/plugin.zh-CN.md](docs/plugin.zh-CN.md)。
+
 ## 钩子（自动落账）
+
+在 DeepSeek Harness 里，插件直接从事件流完成这两段，不需要配钩子，也不需要传会话 id，
+详见 [docs/plugin.zh-CN.md](docs/plugin.zh-CN.md#会话跟踪)。下面的脚本是给只有命令行钩子的 harness 用的。
 
 `roadmap/hooks/session_touch.py` 分两段工作。`--mode touch` 挂在 **PostToolUse**
 （matcher `Edit|Write`）：把触碰的文件逐条追加到所属项目的
@@ -253,6 +271,7 @@ python roadmap/serve.py --root example --no-open
 | [docs/design.md](docs/design.md) | 设计原则，包括刻意不做的事。 |
 | [docs/spec.md](docs/spec.md) | 字段规范、状态机、校验规则、账本 schema。 |
 | [docs/integration.md](docs/integration.md) | 逐客户端接入：CLI、钩子、MCP、技能安装器。 |
+| [docs/plugin.zh-CN.md](docs/plugin.zh-CN.md) | DeepSeek Harness 插件：安装、工具、项目发现、发布。 |
 | [SECURITY.md](SECURITY.md) | 安全模型与漏洞上报。 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 环境准备、验证门禁、提交风格。 |
 | [CHANGELOG.md](CHANGELOG.md) | 发布历史。 |

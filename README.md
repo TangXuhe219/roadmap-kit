@@ -45,6 +45,7 @@ gate-write — the same Markdown files.
 | Cursor | `cursor` (`.cursor/rules/*.mdc`) | — | `.cursor/mcp.json` (see current Cursor docs) |
 | OpenCode | `opencode` | — | manual (any MCP client config) |
 | Windsurf | `windsurf` (section in rules) | — | manual (any MCP client config) |
+| DeepSeek Harness | plugin (bundled skill) | native (touch + landing) | plugin (bundled server) |
 | any MCP client | — | — | stdio JSON-RPC, zero dependencies |
 
 The installer only writes paths cited by vendor documentation — an agent whose install
@@ -168,7 +169,30 @@ Without `--root`, the server serves every project in the `projects.json` registr
 Write tools enforce the same gates as the board and are hidden entirely under
 `--read-only`.
 
+## DeepSeek Harness plugin
+
+`dsh` installs this repository as one npm bundle: the plugin registers the same seven
+tools as native `roadmap_*` tools and ships the workflow skill, so one install serves
+every project on the machine. The project root follows the session's directory instead
+of a fixed `--root`, every tool proxies the bundled MCP server, which stays the only
+implementation of the gates, and a Roadmap button under the composer opens the
+project's kanban in the Harness's own right-sidebar Browser tab.
+
+```bash
+dsh plugin --profile <profile> add dsh-roadmap-kit
+```
+
+For development, point the plugin manager's `install_bundle` at this repository instead
+of a published version — a local install links the checkout, so edits apply without
+republishing. Requirements, row configuration and the publishing checklist:
+[docs/plugin.md](docs/plugin.md).
+
 ## Hooks (auto-tracking)
+
+In DeepSeek Harness the plugin does both phases natively, from the Harness event
+stream, with no hook configuration and no session-id plumbing — see
+[docs/plugin.md](docs/plugin.md#session-tracking). The script below is for the
+harnesses that only expose command hooks.
 
 `roadmap/hooks/session_touch.py` works in two phases. `--mode touch` runs on
 **PostToolUse** (matcher `Edit|Write`): it appends the touched files to each project's
@@ -264,6 +288,7 @@ python roadmap/serve.py --root example --no-open
 | [docs/design.md](docs/design.md) | Design principles, including deliberate non-goals. |
 | [docs/spec.md](docs/spec.md) | Field spec, state machine, validator rules, ledger schemas. |
 | [docs/integration.md](docs/integration.md) | Per-client integration: CLI, hooks, MCP, skill installer. |
+| [docs/plugin.md](docs/plugin.md) | DeepSeek Harness plugin: install, tools, project discovery, publishing. |
 | [SECURITY.md](SECURITY.md) | Security model and reporting. |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, verification gates, commit style. |
 | [CHANGELOG.md](CHANGELOG.md) | Release history. |

@@ -1,0 +1,73 @@
+{
+  "name": "dsh-roadmap-kit",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Roadmap-as-code for AI-agent development, packaged as a DeepSeek Harness plugin: native roadmap tools plus the roadmap-kit skill over the same Markdown files, with the zero-dependency MCP server shipped inside the package.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "roadmap",
+    "mcp",
+    "agent",
+    "planning",
+    "kanban"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "TangXuhe219",
+    "url": "https://github.com/TangXuhe219"
+  },
+  "homepage": "https://github.com/TangXuhe219/roadmap-kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TangXuhe219/roadmap-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TangXuhe219/roadmap-kit/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "main": "./dsh/index.js",
+  "exports": {
+    ".": {
+      "default": "./dsh/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "icon": "icon.svg",
+  "files": [
+    "dsh/",
+    "lib/",
+    "roadmap/",
+    "skills/",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node scripts/run-tests.mjs",
+    "preflight": "node scripts/check-plugin-package.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

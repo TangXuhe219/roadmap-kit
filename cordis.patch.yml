@@ -1,0 +1,16 @@
+# The row this bundle inserts into a profile when DeepSeek Harness loads it.
+#
+# Deliberately plain: no !!js expression and no config, for two reasons.
+#   1. The plugin manager parses this overlay on install and on every startup.
+#      An unquoted scalar containing ": " (as in a ternary) is a YAML syntax
+#      error, and a failed overlay denies the whole package at startup.
+#   2. Hot mount only accepts a pure insert, so a config-free row can apply
+#      without a restart.
+# Platform defaults live in dsh/index.js (python3 on POSIX, python on Windows).
+# Override them from the profile's own cordis.patch.yml, which targets the row:
+#
+#   - id: roadmap-kit
+#     config: { pythonPath: python3, readOnly: true }
+- insert:
+    - id: roadmap-kit
+      name: "dsh-roadmap-kit"

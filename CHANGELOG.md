@@ -3,6 +3,34 @@
 All notable changes to this project will be documented in this file.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: semver.
 
+## [Unreleased]
+
+### Added
+- DeepSeek Harness plugin (`dsh-roadmap-kit`): one npm bundle that registers the
+  seven MCP tools as native `roadmap_*` tools, resolves the project from the
+  session's directory instead of a fixed `--root`, and registers the workflow
+  skill in memory. Every tool proxies `roadmap/mcp_server.py`, so the gates keep a
+  single implementation. Details: [docs/plugin.md](docs/plugin.md).
+- `dsh/tests/`: stdio roundtrip tests of the adapter against `example/`, run in CI
+  on Linux and Windows.
+- Native session tracking in the Harness plugin: successful `write`/`edit` calls
+  append to `docs/roadmap/.touches.jsonl` (hook format), and the turn-end landing
+  hands those files to `roadmap_landing`, which writes the ledger record and
+  advances statuses. An explicit landing in the same turn suppresses the automatic
+  one; `readOnly` disables both.
+- Board panel in the Harness Web UI: the plugin supervises `roadmap/serve.py` and a
+  Roadmap button opens it as a right-sidebar Browser tab, so the kanban, its drag
+  gestures and its write gates appear inside the app instead of a separate browser
+  window. The board is not reimplemented, and the tab is the Harness's own; `board`,
+  `boardPort` and `boardRoot` control the server.
+
+### Fixed
+- The bundle overlay is a pure insert with no config. It previously carried a
+  `!!js` ternary whose `: ` made the value an invalid YAML scalar, so the plugin
+  manager failed to validate the package and denied it at startup. Machine
+  specific values now belong in the profile's own patch; `npm run preflight`
+  rejects both hazards.
+
 ## [1.0.0] - 2026-12-01
 
 First public release.
