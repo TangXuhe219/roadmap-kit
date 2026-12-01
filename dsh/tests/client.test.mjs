@@ -1,8 +1,7 @@
 /**
  * Structural tests for the browser half. There is no DOM here: React is a stub
  * that records elements, so these assert what the module registers and what the
- * components would render — the parts a slot API mistake would break — while the
- * visual result stays a thing only the running app can show.
+ * button does — the parts a wrong slot or navigation call would break.
  *
  * Run with: node --test "dsh/tests/*.test.mjs"
  */
@@ -40,22 +39,15 @@ async function loadModule() {
   return loaded
 }
 
-/** A client context that records every registration. */
+/** A client context that records every registration and navigation. */
 function fakeClient() {
-  const tabTypes = []
   const slots = []
   const opened = []
   const ctx = {
     logger: { warn() {} },
     inject(_deps, callback) {
       return callback({
-        sidebarRight: { openTab: (kind) => opened.push(kind) },
-        sidebarRightTabs: {
-          register: (definition) => {
-            tabTypes.push(definition)
-            return () => {}
-          },
-        },
+        sidebarRight: { openTab: (kind, options) => opened.push({ kind, options }) },
       })
     },
     slots: {
@@ -66,10 +58,10 @@ function fakeClient() {
       },
     },
   }
-  return { ctx, tabTypes, slots, opened }
+  return { ctx, slots, opened }
 }
 
-test('the client registers one tab type, its body and an opener', async () => {
+test('the module registers one composer button', async () => {
   const { captured, module } = await loadModule()
   assert.equal(captured.id, 'dsh-roadmap-kit')
   assert.ok(module.inject.includes('slots'))
@@ -77,28 +69,25 @@ test('the client registers one tab type, its body and an opener', async () => {
   const client = fakeClient()
   module.apply(client.ctx)
 
-  assert.equal(client.tabTypes.length, 1, 'exactly one tab type')
-  const [tab] = client.tabTypes
-  assert.equal(tab.id, 'dsh-roadmap-kit')
-  assert.equal(tab.kind, 'dsh-roadmap-kit')
-  assert.equal(tab.title(), 'Roadmap')
+  assert.equal(client.slots.length, 1)
+  assert.equal(client.slots[0].options.name, 'conversation.composer.dock')
+  assert.equal(client.slots[0].options.id, 'dsh-roadmap-kit.open')
+})
 
-  const body = client.slots.find((entry) => entry.options.name === 'sidebar.right.pane.tab')
-  assert.ok(body, 'the tab body is registered')
-  assert.equal(body.options.key, 'dsh-roadmap-kit', 'the body registers under the type id')
+test('the button opens the built-in browser on the board URL', async () => {
+  const { module } = await loadModule()
+  const client = fakeClient()
+  module.apply(client.ctx)
 
-  const tree = body.component()
-  const [iframe] = tree.props.children
-  assert.equal(iframe.type, 'iframe')
-  assert.equal(iframe.props.src, 'http://127.0.0.1:1422/')
-  assert.equal(iframe.props.title, 'Roadmap board')
-
-  const dock = client.slots.find((entry) => entry.options.name === 'conversation.composer.dock')
-  assert.ok(dock, 'the opener button is registered')
-  const button = dock.component()
+  const button = client.slots[0].component()
   assert.equal(button.type, 'button')
+  assert.deepEqual(button.props.children, ['Roadmap'])
   button.props.onClick()
-  assert.deepEqual(client.opened, ['dsh-roadmap-kit'], 'the button opens this tab kind')
+
+  assert.deepEqual(client.opened, [{
+    kind: 'browser',
+    options: { params: { url: 'http://127.0.0.1:1422/' } },
+  }])
 })
 
 test('a build without these seats degrades instead of throwing', async () => {
