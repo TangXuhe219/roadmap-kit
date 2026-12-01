@@ -133,7 +133,8 @@ console.log('runtime files')
 const skillPath = path.join(ROOT, 'skills', 'roadmap-kit', 'SKILL.md')
 if (!existsSync(skillPath)) fail('skills/roadmap-kit/SKILL.md is missing: the plugin registers this skill')
 else {
-  const skill = readFileSync(skillPath, 'utf8')
+  // A Windows checkout delivers CRLF; every check below compares against LF.
+  const skill = readFileSync(skillPath, 'utf8').replace(/\r\n/g, '\n')
   if (!skill.startsWith('---\n') || !/^name:\s*roadmap-kit$/m.test(skill)) fail('SKILL.md frontmatter does not declare name: roadmap-kit')
   else if (!/^description:\s*\S+/m.test(skill)) fail('SKILL.md frontmatter has no description')
   else ok('SKILL.md frontmatter')
